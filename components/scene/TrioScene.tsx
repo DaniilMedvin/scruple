@@ -14,9 +14,9 @@ import { useScrollProgress } from './useScrollProgress';
 
 const AMBER = { Glass: 'AmberGlass', Liquid: 'DarkLiquid' } as const;
 const ITEM_COUNT = 3;
-const TURN_TIME = 9;
+const TURN_TIME = 14;
 const TURN_ANGLE = 0.55;
-const BOB_TIME = 5;
+const BOB_TIME = 7;
 const BOB_HEIGHT = 0.03;
 const HOVER_LIFT = 0.16;
 /** Предмет стоит над серединой своей колонки: доля половины экрана. */
@@ -76,7 +76,7 @@ function TrioObjects({ trackRef, signal }: TrioObjectsProps) {
       const rise = segment(progressRef.current, 0.1 + index * 0.1, 0.3 + index * 0.1);
       const bob = Math.sin((timeRef.current / BOB_TIME + index / ITEM_COUNT) * 2 * Math.PI);
       const liftTarget = !isReduced && signal === String(index) ? HOVER_LIFT : 0;
-      const lift = approach(liftsRef.current[index] ?? 0, liftTarget, step / 2);
+      const lift = approach(liftsRef.current[index] ?? 0, liftTarget, step / 4);
       liftsRef.current[index] = lift;
 
       item.position.x = (index - 1) * halfWidth * COLUMN_OFFSET;

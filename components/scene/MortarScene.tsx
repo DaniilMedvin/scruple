@@ -16,7 +16,7 @@ const PORTIONS = 3;
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 const BOWL_FLOOR = -0.74;
 
-const GRIND_TURNS = 3;
+const GRIND_TURNS = 1;
 /** Куда повёрнут пестик в покое: рукоять опирается на край справа. */
 const REST_ANGLE = Math.PI + 0.4;
 const GRIND_TILT = 0.3;
@@ -79,7 +79,7 @@ function placePowder(mesh: Mesh, progress: number) {
 function placePestle(turn: Group, lean: Group, progress: number) {
   const descent = segment(progress, 0.45, 0.53);
   const rest = segment(progress, 0.8, 0.92);
-  const grind = Math.min(1, Math.max(0, (progress - 0.53) / 0.27));
+  const grind = segment(progress, 0.5, 0.82);
   turn.visible = descent > 0;
   turn.rotation.y = REST_ANGLE + grind * GRIND_TURNS * 2 * Math.PI;
   lean.position.set(0.42 - 0.07 * rest, BOWL_FLOOR + 0.14 + (1 - descent) * 5, 0);

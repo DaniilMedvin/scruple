@@ -107,7 +107,7 @@ function BottleObjects({ trackRef, captionsRef, spread, signal }: BottleObjectsP
       light.position.set(shift[0] * aside, anchor[1] + shift[1] * apart * spread, 1.4);
     }
     const target = active ? LIGHT_INTENSITY : 0;
-    light.intensity = approach(light.intensity, target, Math.min(delta, MAX_DELTA));
+    light.intensity = approach(light.intensity, target, Math.min(delta, MAX_DELTA) / 3);
     if (light.intensity !== target) invalidate();
   });
 

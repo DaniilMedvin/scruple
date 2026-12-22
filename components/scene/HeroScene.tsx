@@ -8,8 +8,8 @@ import { useScrollProgress } from './useScrollProgress';
 
 const DEGREE = Math.PI / 180;
 const SWING_ANGLE = 12 * DEGREE;
-const SWING_TIME = 3.5;
-const SWING_PERIOD = 1.4;
+const SWING_TIME = 5;
+const SWING_PERIOD = 2.5;
 const POINTER_ANGLE = 3 * DEGREE;
 const SCROLL_ANGLE = 14 * DEGREE;
 const MAX_DELTA = 1 / 30;
@@ -50,8 +50,8 @@ function HeroScales({ trackRef }: { trackRef: RefObject<HTMLElement | null> }) {
 
     const step = Math.min(delta, MAX_DELTA);
     timeRef.current += step;
-    // Курсор догоняем втрое медленнее прокрутки: весы тяжёлые
-    pointerRef.current = approach(pointerRef.current, pointerTargetRef.current, step / 3);
+    // Курсор догоняем медленно: весы тяжёлые
+    pointerRef.current = approach(pointerRef.current, pointerTargetRef.current, step / 6);
     const isMoving =
       timeRef.current < SWING_TIME || pointerRef.current !== pointerTargetRef.current;
     if (isMoving) invalidate();

@@ -20,9 +20,9 @@ const SHEET_POSITION: Record<string, number> = {
   accepted: -SHEET_HEIGHT - 0.1,
 };
 
-/** Во сколько раз лист медленнее прокрутки: уходит в прорезь примерно за 0,8 с. */
-const SHEET_SLOWNESS = 6;
-const SWAY_TIME = 4;
+/** Во сколько раз лист медленнее обычного: уходит в прорезь примерно за 1,2 с. */
+const SHEET_SLOWNESS = 10;
+const SWAY_TIME = 6;
 const SWAY_ANGLE = 0.03;
 const MAX_DELTA = 1 / 30;
 
@@ -56,7 +56,7 @@ function TrayObjects({ trackRef, signal }: TrayObjectsProps) {
     heightRef.current = isReduced
       ? heightTarget
       : approach(heightRef.current, heightTarget, step / SHEET_SLOWNESS);
-    inkRef.current = isReduced ? inkTarget : approach(inkRef.current, inkTarget, step / 3);
+    inkRef.current = isReduced ? inkTarget : approach(inkRef.current, inkTarget, step / 5);
 
     const isWaiting = signal === 'empty' || signal === 'photo';
     const isSwaying = isWaiting && !isReduced && isOnScreen(track);
