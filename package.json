@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint --max-warnings 0 && prettier --check .",
     "format": "prettier --write .",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "playwright test"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
@@ -20,6 +21,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22",
     "@types/react": "^19",
