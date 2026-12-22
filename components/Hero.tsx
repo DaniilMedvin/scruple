@@ -1,8 +1,9 @@
+import { SceneImage } from './SceneImage';
 import { SplitSection } from './SplitSection';
 
 export function Hero() {
   return (
-    <SplitSection scene="/scenes/scales.svg">
+    <SplitSection scene={<SceneImage src="/scenes/scales.svg" />}>
       <h1 className="text-title">Лекарство, рассчитанное на одного</h1>
       <p className="mt-4">Готовим по рецепту врача: точная доза, нужная форма, ничего лишнего.</p>
       <div className="mt-8 flex flex-wrap gap-4">

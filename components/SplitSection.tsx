@@ -1,11 +1,9 @@
 import type { ReactNode } from 'react';
-import { SceneSlot } from './SceneSlot';
 
 interface SplitSectionProps {
   id?: string;
-  scene: string;
+  scene: ReactNode;
   sceneSide?: 'left' | 'right';
-  sceneClassName?: string;
   children: ReactNode;
 }
 
@@ -24,19 +22,14 @@ const TEXT_COLUMN = {
   right: 'md:col-start-2 md:pr-12',
 };
 
-export function SplitSection({
-  id,
-  scene,
-  sceneSide = 'right',
-  sceneClassName = 'h-80',
-  children,
-}: SplitSectionProps) {
+export function SplitSection({ id, scene, sceneSide = 'right', children }: SplitSectionProps) {
   return (
     <section id={id} className={GRID[sceneSide]}>
-      <SceneSlot
-        src={scene}
-        className={`md:row-start-1 md:h-auto md:min-h-135 ${SCENE_COLUMN[sceneSide]} ${sceneClassName}`}
-      />
+      <div
+        className={`bg-ochre relative h-80 md:row-start-1 md:h-auto md:min-h-135 ${SCENE_COLUMN[sceneSide]}`}
+      >
+        {scene}
+      </div>
       <div
         className={`px-(--page-gutter) pt-8 pb-16 md:row-start-1 md:self-center md:px-0 md:py-24 ${TEXT_COLUMN[sceneSide]}`}
       >

@@ -1,3 +1,4 @@
+import { SceneImage } from './SceneImage';
 import { WideSection } from './WideSection';
 
 const AUDIENCES = [
@@ -13,7 +14,7 @@ export function ForWhom() {
   return (
     <WideSection
       id="for-whom"
-      scene="/scenes/trio.svg"
+      scene={<SceneImage src="/scenes/trio.svg" />}
       title="Когда готовое лекарство не подходит"
       items={AUDIENCES}
     />

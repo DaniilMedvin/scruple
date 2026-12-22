@@ -1,3 +1,4 @@
+import { SceneImage } from './SceneImage';
 import { SplitSection } from './SplitSection';
 
 const STEPS = [
@@ -12,7 +13,7 @@ const STEPS = [
 
 export function Process() {
   return (
-    <SplitSection id="process" scene="/scenes/mortar.svg">
+    <SplitSection id="process" scene={<SceneImage src="/scenes/mortar.svg" />}>
       <h2 className="text-title">От рецепта до флакона</h2>
       <ol className="mt-8 grid gap-8">
         {STEPS.map(({ title, text }) => (
