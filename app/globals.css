@@ -26,6 +26,10 @@
   --radius-control: 4px;
 }
 
+:root {
+  --page-gutter: max(16px, 4vw);
+}
+
 @layer base {
   html {
     /* Высота шапки и небольшой зазор, чтобы якорь не прятался под ней */
@@ -59,7 +63,6 @@
 }
 
 @utility page-container {
-  --page-gutter: max(16px, 4vw);
   max-width: calc(1240px + 2 * var(--page-gutter));
   margin-inline: auto;
   padding-inline: var(--page-gutter);
@@ -71,4 +74,23 @@
 
 @utility button-secondary {
   @apply rounded-control border-ink text-ink hover:bg-sand inline-flex min-h-11 items-center justify-center border px-4 py-2 text-center font-medium;
+}
+
+/* Сцена уходит до края экрана, текст стоит по общей сетке 1240px */
+@utility split-scene-right {
+  --content: min(1240px, 100% - 2 * var(--page-gutter));
+
+  @media (width >= 48rem) {
+    display: grid;
+    grid-template-columns: 1fr calc(var(--content) * 0.444) calc(var(--content) * 0.556) 1fr;
+  }
+}
+
+@utility split-scene-left {
+  --content: min(1240px, 100% - 2 * var(--page-gutter));
+
+  @media (width >= 48rem) {
+    display: grid;
+    grid-template-columns: 1fr calc(var(--content) * 0.556) calc(var(--content) * 0.444) 1fr;
+  }
 }
