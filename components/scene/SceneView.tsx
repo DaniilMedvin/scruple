@@ -1,7 +1,7 @@
 import { Environment, Lightformer, PerspectiveCamera, View } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Suspense, useEffect, useRef, type ReactNode, type RefObject } from 'react';
-import type { PerspectiveCamera as Camera } from 'three';
+import type { Group, PerspectiveCamera as Camera } from 'three';
 import { ErrorBoundary } from './ErrorBoundary';
 
 const FIELD_OF_VIEW = 35;
@@ -41,15 +41,38 @@ function FittedCamera({ fit: [width, height], lift = DEFAULT_LIFT }: CameraProps
   return <PerspectiveCamera ref={cameraRef} makeDefault fov={FIELD_OF_VIEW} />;
 }
 
-function LoadedSignal({ onLoaded }: SceneProps) {
-  const invalidate = useThree((state) => state.invalidate);
+interface CompiledProps extends Pick<SceneProps, 'onLoaded'> {
+  children: ReactNode;
+}
+
+/** Показывает предметы, когда шейдеры собраны в фоне: иначе первый кадр надолго занял бы страницу. */
+function Compiled({ onLoaded, children }: CompiledProps) {
+  const groupRef = useRef<Group>(null);
+  const get = useThree((state) => state.get);
 
   useEffect(() => {
-    invalidate();
-    onLoaded();
-  }, [invalidate, onLoaded]);
+    let isActive = true;
 
-  return null;
+    async function compile(group: Group) {
+      const { gl, camera, scene, invalidate } = get();
+      await gl.compileAsync(group, camera, scene);
+      if (!isActive) return;
+      group.visible = true;
+      invalidate();
+      onLoaded();
+    }
+
+    if (groupRef.current) void compile(groupRef.current);
+    return () => {
+      isActive = false;
+    };
+  }, [get, onLoaded]);
+
+  return (
+    <group ref={groupRef} visible={false}>
+      {children}
+    </group>
+  );
 }
 
 /** Общие для всех сцен камера и свет: предметы стоят в одном мире. */
@@ -69,8 +92,7 @@ export function SceneView({ trackRef, fit, lift, onLoaded, children }: SceneView
             <Lightformer position={[0, 5, -2]} scale={[8, 3, 1]} intensity={1.5} />
             <Lightformer position={[0, 0, 6]} scale={[10, 6, 1]} intensity={0.3} />
           </Environment>
-          {children}
-          <LoadedSignal onLoaded={onLoaded} />
+          <Compiled onLoaded={onLoaded}>{children}</Compiled>
         </Suspense>
       </ErrorBoundary>
     </View>

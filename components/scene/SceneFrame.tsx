@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ErrorBoundary } from './ErrorBoundary';
 import { useIsSceneReady } from './SceneProvider';
 
@@ -31,6 +31,7 @@ export function SceneFrame({ scene, fallback, signal }: SceneFrameProps) {
   const frameRef = useRef<HTMLDivElement>(null);
   const [isNear, setIsNear] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
+  const handleLoaded = useCallback(() => setIsLoaded(true), []);
 
   useEffect(() => {
     const frame = frameRef.current;
@@ -55,7 +56,7 @@ export function SceneFrame({ scene, fallback, signal }: SceneFrameProps) {
       <div className={`h-full ${isSceneReady && isLoaded ? 'opacity-0' : ''}`}>{fallback}</div>
       {isSceneReady && isNear && (
         <ErrorBoundary>
-          <Scene signal={signal} onLoaded={() => setIsLoaded(true)} />
+          <Scene signal={signal} onLoaded={handleLoaded} />
         </ErrorBoundary>
       )}
     </div>

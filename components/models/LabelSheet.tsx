@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber';
-import { use, useRef } from 'react';
-import { BackSide, type Mesh, type PlaneGeometry } from 'three';
+import { use, useMemo, useRef } from 'react';
+import { BackSide, PlaneGeometry, type Mesh } from 'three';
 import { getLabelTexture } from './labelTexture';
 
 const WIDTH = 4;
@@ -27,26 +27,24 @@ function bendSheet(geometry: PlaneGeometry, curvature: number) {
 
 export function LabelSheet({ getCurvature }: { getCurvature: () => number }) {
   const texture = use(getLabelTexture());
-  const geometryRef = useRef<PlaneGeometry>(null);
-  const backRef = useRef<Mesh>(null);
+  const geometry = useMemo(() => new PlaneGeometry(WIDTH, HEIGHT, SEGMENTS, 1), []);
+  const frontRef = useRef<Mesh<PlaneGeometry>>(null);
   const curvatureRef = useRef<number | null>(null);
 
   useFrame(() => {
     const curvature = getCurvature();
-    if (!geometryRef.current || curvature === curvatureRef.current) return;
+    if (!frontRef.current || curvature === curvatureRef.current) return;
     curvatureRef.current = curvature;
-    if (backRef.current) backRef.current.geometry = geometryRef.current;
-    bendSheet(geometryRef.current, curvature);
+    bendSheet(frontRef.current.geometry, curvature);
   });
 
   return (
     <>
-      <mesh frustumCulled={false}>
-        <planeGeometry ref={geometryRef} args={[WIDTH, HEIGHT, SEGMENTS, 1]} />
+      <mesh ref={frontRef} geometry={geometry} frustumCulled={false}>
         <meshStandardMaterial map={texture} roughness={0.9} />
       </mesh>
       {/* Обратная сторона — та же форма без текста */}
-      <mesh ref={backRef} frustumCulled={false}>
+      <mesh geometry={geometry} frustumCulled={false}>
         <meshStandardMaterial color="#f4ece2" roughness={0.9} side={BackSide} />
       </mesh>
     </>
