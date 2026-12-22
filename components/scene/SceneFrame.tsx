@@ -7,9 +7,11 @@ import { useIsSceneReady } from './SceneProvider';
 
 const SCENES = {
   hero: dynamic(() => import('./HeroScene'), { ssr: false }),
+  trio: dynamic(() => import('./TrioScene'), { ssr: false }),
   mortar: dynamic(() => import('./MortarScene'), { ssr: false }),
   bottle: dynamic(() => import('./BottleScene'), { ssr: false }),
   label: dynamic(() => import('./LabelScene'), { ssr: false }),
+  tray: dynamic(() => import('./TrayScene'), { ssr: false }),
   footer: dynamic(() => import('./FooterScene'), { ssr: false }),
 };
 

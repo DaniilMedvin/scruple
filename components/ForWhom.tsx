@@ -1,3 +1,7 @@
+'use client';
+
+import { useState } from 'react';
+import { SceneFrame } from './scene/SceneFrame';
 import { SceneImage } from './SceneImage';
 import { WideSection } from './WideSection';
 
@@ -11,12 +15,21 @@ const AUDIENCES = [
 ];
 
 export function ForWhom() {
+  const [column, setColumn] = useState<number>();
+
   return (
     <WideSection
       id="for-whom"
-      scene={<SceneImage src="/scenes/trio.svg" />}
+      scene={
+        <SceneFrame
+          scene="trio"
+          signal={column?.toString()}
+          fallback={<SceneImage src="/scenes/trio.svg" />}
+        />
+      }
       title="Когда готовое лекарство не подходит"
       items={AUDIENCES}
+      onItemHover={setColumn}
     />
   );
 }

@@ -34,7 +34,7 @@ export default function SceneCanvas({ onContextLost }: SceneCanvasProps) {
       <Canvas
         frameloop="demand"
         dpr={[1, maxDpr]}
-        gl={{ toneMapping: NeutralToneMapping }}
+        gl={{ toneMapping: NeutralToneMapping, localClippingEnabled: true }}
         resize={{ scroll: false }}
         style={{ pointerEvents: 'none' }}
       >

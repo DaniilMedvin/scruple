@@ -1,7 +1,5 @@
-'use client';
-
 import { useState, type FormEvent } from 'react';
-import { useRequestForm } from '@/hooks/useRequestForm';
+import type { useRequestForm } from '@/hooks/useRequestForm';
 import { FieldError } from './FieldError';
 import { PhoneField } from './PhoneField';
 import { PhotoField } from './PhotoField';
@@ -13,9 +11,8 @@ const SUBMIT_LABEL = {
   failed: 'Повторить',
 };
 
-export function RequestForm() {
-  const { status, errors, photo, setFieldError, selectPhoto, removePhoto, submit, reset } =
-    useRequestForm();
+export function RequestForm({ form }: { form: ReturnType<typeof useRequestForm> }) {
+  const { status, errors, photo, setFieldError, selectPhoto, removePhoto, submit, reset } = form;
   const [hasReset, setHasReset] = useState(false);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
