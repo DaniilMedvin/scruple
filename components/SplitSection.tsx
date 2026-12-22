@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 interface SplitSectionProps {
   id?: string;
   scene: ReactNode;
+  /** Высота сцены на телефоне, где она стоит над текстом */
+  sceneHeight?: string;
   sceneSide?: 'left' | 'right';
   children: ReactNode;
 }
@@ -22,11 +24,17 @@ const TEXT_COLUMN = {
   right: 'md:col-start-2 md:pr-12',
 };
 
-export function SplitSection({ id, scene, sceneSide = 'right', children }: SplitSectionProps) {
+export function SplitSection({
+  id,
+  scene,
+  sceneHeight = 'h-80',
+  sceneSide = 'right',
+  children,
+}: SplitSectionProps) {
   return (
     <section id={id} className={GRID[sceneSide]}>
       <div
-        className={`bg-ochre relative h-80 md:row-start-1 md:h-auto md:min-h-135 ${SCENE_COLUMN[sceneSide]}`}
+        className={`bg-ochre relative md:row-start-1 md:h-auto md:min-h-135 ${sceneHeight} ${SCENE_COLUMN[sceneSide]}`}
       >
         {scene}
       </div>
