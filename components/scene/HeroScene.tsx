@@ -71,7 +71,7 @@ export default function HeroScene({ onLoaded }: SceneProps) {
   const trackRef = useRef<HTMLElement>(null);
 
   return (
-    <SceneView trackRef={trackRef} fit={[6.6, 5]} onLoaded={onLoaded}>
+    <SceneView trackRef={trackRef} fit={[6.6, 5]} floor={-1.95} onLoaded={onLoaded}>
       <HeroScales trackRef={trackRef} />
     </SceneView>
   );

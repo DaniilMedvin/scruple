@@ -10,7 +10,7 @@ import { useScrollProgress } from './useScrollProgress';
 
 const BOTTLE_SCALE = 0.72;
 const BOTTLE_Y = -0.39 * BOTTLE_SCALE;
-const AMBER = { Glass: 'AmberGlass' } as const;
+const AMBER = { Glass: 'AmberGlass', Liquid: 'DarkLiquid' } as const;
 const { lerp } = MathUtils;
 
 function LabelObjects({ trackRef }: { trackRef: RefObject<HTMLElement | null> }) {
@@ -28,10 +28,12 @@ function LabelObjects({ trackRef }: { trackRef: RefObject<HTMLElement | null> })
 
   useFrame(() => {
     const unroll = getUnroll();
-    bottleRef.current?.position.setZ(-4.5 * unroll);
+    // Флакон ждёт, пока лист раскроется: раньше края прошли бы сквозь стекло
+    bottleRef.current?.position.setZ(-2.4 * segment(unroll, 0.3, 1));
     const [, y, z] = BOTTLE_LABEL.position;
     const turn = BOTTLE_LABEL.turn * (1 - unroll);
-    const distance = z * BOTTLE_SCALE * (1 - unroll);
+    // Лист остаётся перед флаконом, пока тот не отошёл
+    const distance = z * BOTTLE_SCALE * (1 - segment(unroll, 0.6, 1));
     labelRef.current?.rotation.set(0, turn, 0);
     labelRef.current?.position.set(
       Math.sin(turn) * distance,
@@ -44,6 +46,8 @@ function LabelObjects({ trackRef }: { trackRef: RefObject<HTMLElement | null> })
   return (
     <>
       <group ref={bottleRef} position-y={BOTTLE_Y} scale={BOTTLE_SCALE}>
+        <primitive object={parts.Liquid} />
+        <primitive object={parts.Pipette} />
         <primitive object={parts.Glass} />
         <primitive object={parts.Cap} />
       </group>
@@ -58,7 +62,7 @@ export default function LabelScene({ onLoaded }: SceneProps) {
   const trackRef = useRef<HTMLElement>(null);
 
   return (
-    <SceneView trackRef={trackRef} fit={[4.4, 2.2]} lift={0} onLoaded={onLoaded}>
+    <SceneView trackRef={trackRef} fit={[4.4, 2.2]} lift={0} wall={3.4} onLoaded={onLoaded}>
       <LabelObjects trackRef={trackRef} />
     </SceneView>
   );

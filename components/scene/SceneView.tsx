@@ -1,12 +1,14 @@
 import { Environment, Lightformer, PerspectiveCamera, View } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Suspense, useEffect, useRef, type ReactNode, type RefObject } from 'react';
-import type { Group, PerspectiveCamera as Camera } from 'three';
+import { Mesh, MeshStandardMaterial, type Group, type PerspectiveCamera as Camera } from 'three';
+import { Backdrop } from './Backdrop';
 import { ErrorBoundary } from './ErrorBoundary';
 
 const FIELD_OF_VIEW = 35;
 const HALF_VIEW = Math.tan((FIELD_OF_VIEW * Math.PI) / 360);
 const DEFAULT_LIFT = 0.12;
+const DEFAULT_WALL = 2.6;
 
 export interface SceneProps {
   onLoaded: () => void;
@@ -19,6 +21,10 @@ interface SceneViewProps extends Pick<SceneProps, 'onLoaded'> {
   fit: [width: number, height: number];
   /** Насколько камера выше предмета, в долях расстояния до него. */
   lift?: number;
+  /** Высота пола, на который падают тени. */
+  floor?: number;
+  /** Насколько стена с тенями позади предмета. */
+  wall?: number;
   children: ReactNode;
 }
 
@@ -45,6 +51,15 @@ interface CompiledProps extends Pick<SceneProps, 'onLoaded'> {
   children: ReactNode;
 }
 
+/** Плотные предметы отбрасывают тени друг на друга, стекло — нет. */
+function enableShadows(group: Group) {
+  group.traverse((node) => {
+    if (!(node instanceof Mesh) || !(node.material instanceof MeshStandardMaterial)) return;
+    node.receiveShadow = !node.material.transparent;
+    node.castShadow = !node.material.transparent;
+  });
+}
+
 /** Показывает предметы, когда шейдеры собраны в фоне: иначе первый кадр надолго занял бы страницу. */
 function Compiled({ onLoaded, children }: CompiledProps) {
   const groupRef = useRef<Group>(null);
@@ -55,6 +70,7 @@ function Compiled({ onLoaded, children }: CompiledProps) {
 
     async function compile(group: Group) {
       const { gl, camera, scene, invalidate } = get();
+      enableShadows(group);
       await gl.compileAsync(group, camera, scene);
       if (!isActive) return;
       group.visible = true;
@@ -76,22 +92,42 @@ function Compiled({ onLoaded, children }: CompiledProps) {
 }
 
 /** Общие для всех сцен камера и свет: предметы стоят в одном мире. */
-export function SceneView({ trackRef, fit, lift, onLoaded, children }: SceneViewProps) {
+export function SceneView({
+  trackRef,
+  fit,
+  lift,
+  floor,
+  wall = DEFAULT_WALL,
+  onLoaded,
+  children,
+}: SceneViewProps) {
   return (
     <View ref={trackRef} className="absolute inset-0">
       <ErrorBoundary>
         <Suspense fallback={null}>
           <FittedCamera fit={fit} lift={lift} />
-          <directionalLight position={[-3, 4, 5]} intensity={2.2} />
-          <directionalLight position={[4, 3, -4]} intensity={3} color="#ffd9b0" />
+          {/* Главный свет сбоку: одна сторона предмета светлая, другая уходит в тень */}
+          <directionalLight
+            position={[-4.5, 6, 5]}
+            intensity={3.4}
+            color="#fff0dc"
+            castShadow
+            shadow-mapSize={[1024, 1024]}
+            shadow-radius={5}
+            shadow-normalBias={0.03}
+          >
+            <orthographicCamera attach="shadow-camera" args={[-5, 5, 5, -5, 0.5, 20]} />
+          </directionalLight>
+          {/* Контровой: отделяет тёмный край от фона */}
+          <directionalLight position={[5, 3, -4]} intensity={4} color="#ffb066" />
           <Environment resolution={128} frames={1}>
             {/* Отсвет охры: без него низ латунных предметов чёрный */}
-            <color attach="background" args={['#7a3a14']} />
-            <Lightformer position={[-4, 3, 3]} scale={[4, 6, 1]} intensity={2.5} />
-            <Lightformer position={[5, 1, 2]} scale={[2, 6, 1]} intensity={1.2} />
-            <Lightformer position={[0, 5, -2]} scale={[8, 3, 1]} intensity={1.5} />
-            <Lightformer position={[0, 0, 6]} scale={[10, 6, 1]} intensity={0.3} />
+            <color attach="background" args={['#5e260e']} />
+            <Lightformer position={[-4, 3, 3]} scale={[3, 5, 1]} intensity={3} />
+            <Lightformer position={[5, 1, 1]} scale={[1, 6, 1]} intensity={2} color="#ffc58a" />
+            <Lightformer position={[0, 5, -1]} scale={[7, 4, 1]} intensity={1.6} />
           </Environment>
+          <Backdrop floor={floor} wall={wall} />
           <Compiled onLoaded={onLoaded}>{children}</Compiled>
         </Suspense>
       </ErrorBoundary>

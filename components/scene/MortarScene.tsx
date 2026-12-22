@@ -3,6 +3,7 @@ import { useRef, type RefObject } from 'react';
 import { Object3D, type Group, type InstancedMesh, type Mesh } from 'three';
 import { pinnedProgress, segment } from '@/lib/scroll';
 import { MATERIALS } from '../models/materials';
+import { POWDER_HEAP } from '../models/powder';
 import { SoftShadow } from '../models/SoftShadow';
 import { useModelParts } from '../models/useModelParts';
 import { SceneView, type SceneProps } from './SceneView';
@@ -125,9 +126,7 @@ function MortarObjects({ trackRef }: { trackRef: RefObject<HTMLElement | null> }
       >
         <icosahedronGeometry args={[1, 1]} />
       </instancedMesh>
-      <mesh ref={powderRef} material={MATERIALS.Powder}>
-        <sphereGeometry args={[1, 40, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
-      </mesh>
+      <mesh ref={powderRef} geometry={POWDER_HEAP} material={MATERIALS.Powder} />
       <group ref={turnRef}>
         <group ref={leanRef}>
           <primitive object={pestle} />
@@ -141,7 +140,7 @@ export default function MortarScene({ onLoaded }: SceneProps) {
   const trackRef = useRef<HTMLElement>(null);
 
   return (
-    <SceneView trackRef={trackRef} fit={[4.2, 4.4]} lift={0.85} onLoaded={onLoaded}>
+    <SceneView trackRef={trackRef} fit={[4.2, 4.4]} lift={0.85} floor={-1.5} onLoaded={onLoaded}>
       <MortarObjects trackRef={trackRef} />
     </SceneView>
   );

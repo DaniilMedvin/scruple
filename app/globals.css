@@ -96,11 +96,19 @@
   }
 }
 
-/* Светлее за предметом, темнее к краям: латунь не сливается с фоном */
+/* Луч слева сверху, как главный свет в сценах; внизу отсвет на полу, к углам темно */
 @utility scene-field {
-  background: radial-gradient(
-    ellipse 75% 75% at 50% 45%,
-    var(--color-ochre-deep),
-    var(--color-umber)
-  );
+  background:
+    radial-gradient(
+      ellipse 55% 24% at 50% 88%,
+      color-mix(in srgb, var(--color-ochre) 55%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 85% 95% at 38% 30%,
+      var(--color-ochre),
+      var(--color-ochre-deep) 28%,
+      var(--color-umber) 72%,
+      var(--color-ink)
+    );
 }

@@ -23,7 +23,7 @@ const DETAILS: Record<DetailName, Detail> = {
   cap: { title: 'Крышка', shift: [0, 1.95], anchor: [-0.36, 0.98], captionSide: 'left' },
   pipette: { title: 'Пипетка', shift: [0, 1.6], anchor: [-0.08, 0.2], captionSide: 'left' },
   liquid: { title: 'Раствор', shift: [0, -1.35], anchor: [-0.6, -0.4], captionSide: 'left' },
-  label: { title: 'Этикетка', shift: [1.75, 0], anchor: [0, -0.88], captionSide: 'bottom' },
+  label: { title: 'Этикетка', shift: [1.68, 0], anchor: [0, -0.88], captionSide: 'bottom' },
 };
 const DETAIL_NAMES = Object.keys(DETAILS) as DetailName[];
 
@@ -32,6 +32,10 @@ const CAPTION_CLASS = {
   bottom: '-translate-x-1/2 flex-col-reverse',
 };
 const LINE_CLASS = { left: 'h-px w-5 md:w-10', bottom: 'h-4 w-px md:h-8' };
+
+/** Этикетка охватывает флакон, поэтому раскрывается, выходит вперёд и только потом вбок. */
+const LABEL_OPENING = 0.3;
+const LABEL_FORWARD = 1.1;
 
 const NARROW_SPREAD = 0.75;
 const LIGHT_INTENSITY = 9;
@@ -57,6 +61,12 @@ function BottleObjects({ trackRef, captionsRef, spread, signal }: BottleObjectsP
     0.5,
   );
 
+  const getApart = () => {
+    const progress = progressRef.current;
+    return segment(progress, 0.15, 0.4) * (1 - segment(progress, 0.6, 0.85));
+  };
+  const getOpening = () => segment(getApart(), 0, 0.35);
+
   useEffect(() => invalidate(), [invalidate, signal]);
 
   useFrame(({ camera }, delta) => {
@@ -65,8 +75,9 @@ function BottleObjects({ trackRef, captionsRef, spread, signal }: BottleObjectsP
     const captions = captionsRef.current;
     if (!bottle || !track || !captions) return;
 
-    const progress = progressRef.current;
-    const apart = segment(progress, 0.15, 0.4) * (1 - segment(progress, 0.6, 0.85));
+    const apart = getApart();
+    const aside = segment(apart, 0.5, 0.85);
+    const forward = segment(apart, 0.2, 0.5) * (1 - segment(apart, 0.85, 1));
     const scale = 1.75 - 0.75 * apart;
     bottle.scale.setScalar(scale);
     bottle.position.y = -(0.39 + 0.31 * apart * spread) * scale;
@@ -74,9 +85,11 @@ function BottleObjects({ trackRef, captionsRef, spread, signal }: BottleObjectsP
 
     DETAIL_NAMES.forEach((name, index) => {
       const { shift, anchor } = DETAILS[name];
-      const x = shift[0] * apart * spread;
+      const x = shift[0] * aside;
       const y = shift[1] * apart * spread;
-      detailsRef.current?.children[index]?.position.set(x, y, 0);
+      const detail = detailsRef.current?.children[index];
+      detail?.position.set(x, y, name === 'label' ? LABEL_FORWARD * forward : 0);
+      if (name === 'label') detail?.rotation.set(0, BOTTLE_LABEL.turn * (1 - getOpening()), 0);
 
       const caption = captions.children[index];
       if (!(caption instanceof HTMLElement)) return;
@@ -91,7 +104,7 @@ function BottleObjects({ trackRef, captionsRef, spread, signal }: BottleObjectsP
     const active = DETAIL_NAMES.find((name) => name === signal);
     if (active) {
       const { shift, anchor } = DETAILS[active];
-      light.position.set(shift[0] * apart * spread, anchor[1] + shift[1] * apart * spread, 1.4);
+      light.position.set(shift[0] * aside, anchor[1] + shift[1] * apart * spread, 1.4);
     }
     const target = active ? LIGHT_INTENSITY : 0;
     light.intensity = approach(light.intensity, target, Math.min(delta, MAX_DELTA));
@@ -113,9 +126,11 @@ function BottleObjects({ trackRef, captionsRef, spread, signal }: BottleObjectsP
         <group>
           <primitive object={parts.Liquid} />
         </group>
-        <group rotation-y={BOTTLE_LABEL.turn}>
+        <group>
           <group position={BOTTLE_LABEL.position} scale={BOTTLE_LABEL.scale}>
-            <LabelSheet getCurvature={() => BOTTLE_LABEL.curvature} />
+            <LabelSheet
+              getCurvature={() => BOTTLE_LABEL.curvature * (1 - LABEL_OPENING * getOpening())}
+            />
           </group>
         </group>
       </group>

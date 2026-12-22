@@ -12,7 +12,6 @@ const SCENES = {
   bottle: dynamic(() => import('./BottleScene'), { ssr: false }),
   label: dynamic(() => import('./LabelScene'), { ssr: false }),
   tray: dynamic(() => import('./TrayScene'), { ssr: false }),
-  footer: dynamic(() => import('./FooterScene'), { ssr: false }),
 };
 
 // Сцена загружается, когда до неё остаётся полтора экрана

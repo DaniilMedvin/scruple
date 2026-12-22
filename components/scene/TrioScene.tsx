@@ -12,9 +12,10 @@ import { isOnScreen } from './isOnScreen';
 import { SceneView, type SceneProps } from './SceneView';
 import { useScrollProgress } from './useScrollProgress';
 
-const AMBER = { Glass: 'AmberGlass' } as const;
+const AMBER = { Glass: 'AmberGlass', Liquid: 'DarkLiquid' } as const;
 const ITEM_COUNT = 3;
-const TURN_TIME = 18;
+const TURN_TIME = 9;
+const TURN_ANGLE = 0.55;
 const BOB_TIME = 5;
 const BOB_HEIGHT = 0.03;
 const HOVER_LIFT = 0.16;
@@ -27,6 +28,8 @@ function AmberBottle() {
 
   return (
     <group scale={0.82} position-y={-0.32}>
+      <primitive object={parts.Liquid} />
+      <primitive object={parts.Pipette} />
       <primitive object={parts.Glass} />
       <primitive object={parts.Cap} />
       <group rotation-y={BOTTLE_LABEL.turn}>
@@ -78,7 +81,9 @@ function TrioObjects({ trackRef, signal }: TrioObjectsProps) {
 
       item.position.x = (index - 1) * halfWidth * COLUMN_OFFSET;
       item.position.y = -3.6 * (1 - rise) + bob * BOB_HEIGHT + lift;
-      item.rotation.y = (timeRef.current / TURN_TIME) * 2 * Math.PI;
+      // Не полный оборот: капсула с торца выглядит шаром, а этикетки смотрят на зрителя
+      item.rotation.y =
+        TURN_ANGLE * Math.sin((timeRef.current / TURN_TIME + index / ITEM_COUNT) * 2 * Math.PI);
     });
   });
 
@@ -103,7 +108,7 @@ export default function TrioScene({ onLoaded, signal }: SceneProps) {
   const trackRef = useRef<HTMLElement>(null);
 
   return (
-    <SceneView trackRef={trackRef} fit={[7, 3.2]} lift={0.2} onLoaded={onLoaded}>
+    <SceneView trackRef={trackRef} fit={[7, 3.2]} lift={0.2} wall={1.5} onLoaded={onLoaded}>
       <TrioObjects trackRef={trackRef} signal={signal} />
     </SceneView>
   );

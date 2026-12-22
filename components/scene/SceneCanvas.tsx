@@ -33,6 +33,7 @@ export default function SceneCanvas({ onContextLost }: SceneCanvasProps) {
     <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-1 h-lvh">
       <Canvas
         frameloop="demand"
+        shadows="percentage"
         dpr={[1, maxDpr]}
         gl={{ toneMapping: NeutralToneMapping, localClippingEnabled: true }}
         resize={{ scroll: false }}

@@ -122,7 +122,13 @@ export default function TrayScene({ onLoaded, signal = 'empty' }: SceneProps) {
   const trackRef = useRef<HTMLElement>(null);
 
   return (
-    <SceneView trackRef={trackRef} fit={[4.4, 5]} lift={0.3} onLoaded={onLoaded}>
+    <SceneView
+      trackRef={trackRef}
+      fit={[4.4, 5]}
+      lift={0.3}
+      floor={TRAY_TOP - 1}
+      onLoaded={onLoaded}
+    >
       <TrayObjects trackRef={trackRef} signal={signal} />
     </SceneView>
   );
