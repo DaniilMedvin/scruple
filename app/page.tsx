@@ -1,3 +1,4 @@
+import { Faq } from '@/components/Faq';
 import { ForWhom } from '@/components/ForWhom';
 import { Hero } from '@/components/Hero';
 import { LabelGuide } from '@/components/LabelGuide';
@@ -12,6 +13,7 @@ export default function HomePage() {
       <Process />
       <Quality />
       <LabelGuide />
+      <Faq />
     </main>
   );
 }
