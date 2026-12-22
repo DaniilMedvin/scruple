@@ -4,6 +4,7 @@ import { Suspense, useEffect, useRef, type ReactNode, type RefObject } from 'rea
 import { Mesh, MeshStandardMaterial, type Group, type PerspectiveCamera as Camera } from 'three';
 import { Backdrop } from './Backdrop';
 import { ErrorBoundary } from './ErrorBoundary';
+import { SceneOutput } from './SceneOutput';
 
 const FIELD_OF_VIEW = 35;
 const HALF_VIEW = Math.tan((FIELD_OF_VIEW * Math.PI) / 360);
@@ -102,9 +103,17 @@ export function SceneView({
   children,
 }: SceneViewProps) {
   return (
-    <View ref={trackRef} className="absolute inset-0">
+    // View держит камеру и предметы сцены отдельно от других, рисует за него SceneOutput
+    <View
+      ref={trackRef}
+      as="canvas"
+      visible={false}
+      aria-hidden="true"
+      className="absolute inset-0 size-full"
+    >
       <ErrorBoundary>
         <Suspense fallback={null}>
+          <SceneOutput trackRef={trackRef} />
           <FittedCamera fit={fit} lift={lift} />
           {/* Главный свет сбоку: одна сторона предмета светлая, другая уходит в тень */}
           <directionalLight

@@ -25,12 +25,12 @@ function CanvasEvents({ onContextLost }: SceneCanvasProps) {
   return null;
 }
 
-/** Один холст на всю страницу: каждая сцена рисует в свою область через View. */
+/** Один невидимый холст на всю страницу: сцены рисуются на нём по очереди, см. SceneOutput. */
 export default function SceneCanvas({ onContextLost }: SceneCanvasProps) {
   const maxDpr = window.matchMedia('(pointer: coarse)').matches ? 1.5 : 2;
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-1 h-lvh">
+    <div aria-hidden="true" className="pointer-events-none invisible fixed inset-x-0 top-0 h-lvh">
       <Canvas
         frameloop="demand"
         shadows="percentage"

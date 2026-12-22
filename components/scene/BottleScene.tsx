@@ -23,7 +23,7 @@ const DETAILS: Record<DetailName, Detail> = {
   cap: { title: 'Крышка', shift: [0, 1.95], anchor: [-0.36, 0.98], captionSide: 'left' },
   pipette: { title: 'Пипетка', shift: [0, 1.6], anchor: [-0.08, 0.2], captionSide: 'left' },
   liquid: { title: 'Раствор', shift: [0, -1.35], anchor: [-0.6, -0.4], captionSide: 'left' },
-  label: { title: 'Этикетка', shift: [1.68, 0], anchor: [0, -0.88], captionSide: 'bottom' },
+  label: { title: 'Этикетка', shift: [1.68, 0], anchor: [0, -1.1], captionSide: 'bottom' },
 };
 const DETAIL_NAMES = Object.keys(DETAILS) as DetailName[];
 
