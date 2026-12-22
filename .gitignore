@@ -1,0 +1,24 @@
+# Зависимости
+node_modules/
+
+# Сборка Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Отчёты Playwright
+playwright-report/
+test-results/
+
+# Резервные копии Blender
+*.blend[0-9]*
+
+# Секреты и окружение
+.env*
+
+# Черновой каркас, только локально
+docs/wireframe.html
+
+# Claude Code: личные настройки
+.claude/settings.local.json
