@@ -11,7 +11,7 @@
 **Цель:** пустой проект запускается, проверки зелёные, тексты и вид страницы согласованы до вёрстки.
 
 - [x] 0.1 Репозиторий и файлы документации; решение D1 про стек и архитектуру в `docs/DECISIONS.md`
-- [ ] 0.2 Каркас: Next.js (App Router) + TypeScript strict + Tailwind CSS, ESLint, Prettier, команды `lint`, `typecheck`, `build`
+- [x] 0.2 Каркас: Next.js (App Router) + TypeScript strict + Tailwind CSS, ESLint, Prettier, команды `lint`, `typecheck`, `build`
 - [ ] 0.3 CI в GitHub Actions: линтер, типы, сборка на каждый PR
 - [ ] 0.4 Вводные о компании: чем занимается, тон, вымышленные адрес, часы и телефон
 - [ ] 0.5 Тексты всех блоков в одном документе, без обещаний вылечить
