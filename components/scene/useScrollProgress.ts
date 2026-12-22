@@ -26,7 +26,8 @@ export function useScrollProgress(
     progressRef.current = approach(current, target, Math.min(delta, MAX_DELTA));
     resultRef.current = progressRef.current;
     if (progressRef.current !== target) invalidate();
-  });
+    // Раньше остальных: предметы в этом же кадре видят новое значение
+  }, -1);
 
   return resultRef;
 }

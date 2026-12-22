@@ -7,6 +7,7 @@ import { useIsSceneReady } from './SceneProvider';
 
 const SCENES = {
   hero: dynamic(() => import('./HeroScene'), { ssr: false }),
+  footer: dynamic(() => import('./FooterScene'), { ssr: false }),
 };
 
 // Сцена загружается, когда до неё остаётся полтора экрана

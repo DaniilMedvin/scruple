@@ -1,10 +1,11 @@
+import { SceneFrame } from './scene/SceneFrame';
 import { SceneImage } from './SceneImage';
 
 export function Footer() {
   return (
     <footer id="contacts">
       <div className="bg-ochre relative h-80 md:h-115">
-        <SceneImage src="/scenes/scales.svg" />
+        <SceneFrame scene="footer" fallback={<SceneImage src="/scenes/scales.svg" />} />
       </div>
       <div className="page-container grid gap-8 py-16 md:grid-cols-2 md:py-24">
         <h2 className="text-title">Точно по рецепту</h2>

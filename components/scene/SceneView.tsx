@@ -57,6 +57,8 @@ export function SceneView({ trackRef, fit, onLoaded, children }: SceneViewProps)
           <directionalLight position={[-3, 4, 5]} intensity={2.2} />
           <directionalLight position={[4, 3, -4]} intensity={3} color="#ffd9b0" />
           <Environment resolution={128} frames={1}>
+            {/* Отсвет охры: без него низ латунных предметов чёрный */}
+            <color attach="background" args={['#7a3a14']} />
             <Lightformer position={[-4, 3, 3]} scale={[4, 6, 1]} intensity={2.5} />
             <Lightformer position={[5, 1, 2]} scale={[2, 6, 1]} intensity={1.2} />
             <Lightformer position={[0, 5, -2]} scale={[8, 3, 1]} intensity={1.5} />
