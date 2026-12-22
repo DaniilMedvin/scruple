@@ -4,6 +4,7 @@ import { Hero } from '@/components/Hero';
 import { LabelGuide } from '@/components/LabelGuide';
 import { Process } from '@/components/Process';
 import { Quality } from '@/components/Quality';
+import { Request } from '@/components/Request';
 
 export default function HomePage() {
   return (
@@ -13,6 +14,7 @@ export default function HomePage() {
       <Process />
       <Quality />
       <LabelGuide />
+      <Request />
       <Faq />
     </main>
   );
