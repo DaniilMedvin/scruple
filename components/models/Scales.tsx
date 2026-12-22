@@ -11,8 +11,11 @@ const HALF_BEAM = 1.95;
 const PAN_DROP = 1.75;
 const PAN_RADIUS = 0.78;
 const PAN_FLOOR = -0.14;
-const THREAD_LENGTH = Math.hypot(PAN_DROP, PAN_RADIUS);
-const THREAD_ANGLE = Math.atan(PAN_RADIUS / PAN_DROP);
+const RING_RADIUS = 0.07;
+const RING_DROP = 0.14;
+const THREAD_TOP = -RING_DROP - RING_RADIUS;
+const THREAD_LENGTH = Math.hypot(PAN_DROP + THREAD_TOP, PAN_RADIUS);
+const THREAD_ANGLE = Math.atan(PAN_RADIUS / (PAN_DROP + THREAD_TOP));
 
 function createLathe(profile: [radius: number, y: number][], segments = 64) {
   return new LatheGeometry(
@@ -33,6 +36,29 @@ const PAN = createLathe([
   [0, PAN_FLOOR],
 ]);
 
+const HALF_BEAM_PROFILE: [radius: number, y: number][] = [
+  [0.13, 0],
+  [0.125, 0.12],
+  [0.095, 0.24],
+  [0.085, 0.4],
+  [0.07, 1],
+  [0.045, HALF_BEAM - 0.16],
+  [0.045, HALF_BEAM - 0.09],
+  [0.075, HALF_BEAM - 0.05],
+  [0.085, HALF_BEAM],
+  [0.07, HALF_BEAM + 0.05],
+  [0.035, HALF_BEAM + 0.08],
+  [0, HALF_BEAM + 0.085],
+];
+
+/** Круглое коромысло: сужается к концам и заканчивается шариками. */
+const BEAM = createLathe([
+  ...HALF_BEAM_PROFILE.slice(1)
+    .reverse()
+    .map(([radius, y]): [number, number] => [radius, -y]),
+  ...HALF_BEAM_PROFILE,
+]);
+
 const BASE = createLathe([
   [0, 0],
   [1.13, 0],
@@ -51,10 +77,13 @@ const BASE = createLathe([
 function Pan({ panRef, children }: { panRef: RefObject<Group | null>; children: ReactNode }) {
   return (
     <group ref={panRef}>
+      <mesh position-y={-RING_DROP} material={MATERIALS.Brass}>
+        <torusGeometry args={[RING_RADIUS, 0.016, 10, 28]} />
+      </mesh>
       {[-1, 1].map((side) => (
         <mesh
           key={side}
-          position={[(side * PAN_RADIUS) / 2, -PAN_DROP / 2, 0]}
+          position={[(side * PAN_RADIUS) / 2, (THREAD_TOP - PAN_DROP) / 2, 0]}
           rotation-z={side * THREAD_ANGLE}
           material={MATERIALS.Brass}
         >
@@ -95,9 +124,7 @@ export function Scales({ getTilt }: ScalesProps) {
       <SoftShadow radius={1.9} />
       <mesh geometry={BASE} material={MATERIALS.Brass} />
       <group ref={beamRef} position-y={BEAM_HEIGHT}>
-        <mesh material={MATERIALS.Brass}>
-          <boxGeometry args={[4, 0.09, 0.12]} />
-        </mesh>
+        <mesh geometry={BEAM} material={MATERIALS.Brass} rotation-z={-Math.PI / 2} />
         <mesh material={MATERIALS.Brass} position-y={0.06}>
           <sphereGeometry args={[0.16, 32, 24]} />
         </mesh>

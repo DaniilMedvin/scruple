@@ -5,6 +5,7 @@
   --color-ink: #2a1509;
   --color-ink-soft: #6b4a33;
   --color-ochre: #a8480f;
+  --color-ochre-deep: #8f3a0b;
   --color-sand: #f6e3d2;
   --color-brass: #f0b45a;
   --color-bone: #f4ece2;
@@ -51,7 +52,7 @@
     outline-offset: 2px;
   }
 
-  .bg-ochre :focus-visible {
+  .scene-field :focus-visible {
     outline-color: var(--color-paper);
   }
 
@@ -93,4 +94,13 @@
     display: grid;
     grid-template-columns: 1fr calc(var(--content) * 0.556) calc(var(--content) * 0.444) 1fr;
   }
+}
+
+/* Светлее за предметом, темнее к краям: латунь не сливается с фоном */
+@utility scene-field {
+  background: radial-gradient(
+    ellipse 75% 75% at 50% 45%,
+    var(--color-ochre-deep),
+    var(--color-umber)
+  );
 }

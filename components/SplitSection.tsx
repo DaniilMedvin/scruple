@@ -34,7 +34,7 @@ export function SplitSection({
   return (
     <section id={id} className={GRID[sceneSide]}>
       <div
-        className={`bg-ochre relative md:row-start-1 md:h-auto md:min-h-135 ${sceneHeight} ${SCENE_COLUMN[sceneSide]}`}
+        className={`scene-field relative md:row-start-1 md:h-auto md:min-h-135 ${sceneHeight} ${SCENE_COLUMN[sceneSide]}`}
       >
         {scene}
       </div>

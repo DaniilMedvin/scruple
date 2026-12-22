@@ -10,7 +10,7 @@ interface WideSectionProps {
 export function WideSection({ id, scene, title, items }: WideSectionProps) {
   return (
     <section id={id}>
-      <div className="bg-ochre relative flex h-60 items-center px-(--page-gutter) md:h-115">
+      <div className="scene-field relative flex h-60 items-center px-(--page-gutter) md:h-115">
         {scene}
       </div>
       <div className="page-container pt-8 pb-16 md:py-24">

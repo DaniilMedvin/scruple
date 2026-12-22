@@ -4,7 +4,7 @@ import { SceneImage } from './SceneImage';
 export function Footer() {
   return (
     <footer id="contacts">
-      <div className="bg-ochre relative h-80 md:h-115">
+      <div className="scene-field relative h-80 md:h-115">
         <SceneFrame scene="footer" fallback={<SceneImage src="/scenes/scales.svg" />} />
       </div>
       <div className="page-container grid gap-8 py-16 md:grid-cols-2 md:py-24">
