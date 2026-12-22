@@ -6,6 +6,8 @@ interface SplitSectionProps {
   /** Высота сцены на телефоне, где она стоит над текстом */
   sceneHeight?: string;
   sceneSide?: 'left' | 'right';
+  /** Сцена закреплена под шапкой, пока текст прокручивается рядом. */
+  isPinned?: boolean;
   children: ReactNode;
 }
 
@@ -24,22 +26,27 @@ const TEXT_COLUMN = {
   right: 'md:col-start-2 md:pr-12',
 };
 
+const STATIC_SCENE = 'relative md:h-auto md:min-h-135';
+const PINNED_SCENE = 'sticky top-15 md:h-[calc(100svh-60px)] md:self-start';
+const STATIC_TEXT = 'pt-8 pb-16 md:self-center md:py-24';
+
 export function SplitSection({
   id,
   scene,
   sceneHeight = 'h-80',
   sceneSide = 'right',
+  isPinned = false,
   children,
 }: SplitSectionProps) {
   return (
     <section id={id} className={GRID[sceneSide]}>
       <div
-        className={`scene-field relative md:row-start-1 md:h-auto md:min-h-135 ${sceneHeight} ${SCENE_COLUMN[sceneSide]}`}
+        className={`scene-field md:row-start-1 ${isPinned ? PINNED_SCENE : STATIC_SCENE} ${sceneHeight} ${SCENE_COLUMN[sceneSide]}`}
       >
         {scene}
       </div>
       <div
-        className={`px-(--page-gutter) pt-8 pb-16 md:row-start-1 md:self-center md:px-0 md:py-24 ${TEXT_COLUMN[sceneSide]}`}
+        className={`px-(--page-gutter) md:row-start-1 md:px-0 ${isPinned ? '' : STATIC_TEXT} ${TEXT_COLUMN[sceneSide]}`}
       >
         {children}
       </div>

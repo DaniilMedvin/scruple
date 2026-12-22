@@ -23,7 +23,11 @@ function getSwing(time: number): number {
 function HeroScales({ trackRef }: { trackRef: RefObject<HTMLElement | null> }) {
   const isReduced = useReducedMotion();
   const invalidate = useThree((state) => state.invalidate);
-  const progress = useScrollProgress(trackRef, (box) => heroProgress(box, window.scrollY), 0);
+  const progress = useScrollProgress(
+    trackRef,
+    (track) => heroProgress(track.getBoundingClientRect(), window.scrollY),
+    0,
+  );
   const timeRef = useRef(0);
   const pointerTargetRef = useRef(0);
   const pointerRef = useRef(0);

@@ -8,7 +8,11 @@ const SWING_ANGLE = (12 * Math.PI) / 180;
 const SWING_COUNT = 2.5;
 
 function FooterScales({ trackRef }: { trackRef: RefObject<HTMLElement | null> }) {
-  const progress = useScrollProgress(trackRef, (box) => passProgress(box, window.innerHeight), 1);
+  const progress = useScrollProgress(
+    trackRef,
+    (track) => passProgress(track.getBoundingClientRect(), window.innerHeight),
+    1,
+  );
 
   /** Прокрутка гасит качание: к 0,6 коромысло стоит ровно. */
   function getTilt(): number {

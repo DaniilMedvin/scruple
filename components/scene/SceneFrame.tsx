@@ -7,6 +7,7 @@ import { useIsSceneReady } from './SceneProvider';
 
 const SCENES = {
   hero: dynamic(() => import('./HeroScene'), { ssr: false }),
+  mortar: dynamic(() => import('./MortarScene'), { ssr: false }),
   footer: dynamic(() => import('./FooterScene'), { ssr: false }),
 };
 

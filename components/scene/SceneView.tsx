@@ -6,7 +6,7 @@ import { ErrorBoundary } from './ErrorBoundary';
 
 const FIELD_OF_VIEW = 35;
 const HALF_VIEW = Math.tan((FIELD_OF_VIEW * Math.PI) / 360);
-const CAMERA_LIFT = 0.12;
+const DEFAULT_LIFT = 0.12;
 
 export interface SceneProps {
   onLoaded: () => void;
@@ -16,11 +16,15 @@ interface SceneViewProps extends SceneProps {
   trackRef: RefObject<HTMLElement | null>;
   /** Ширина и высота, которые должны поместиться в кадр. */
   fit: [width: number, height: number];
+  /** Насколько камера выше предмета, в долях расстояния до него. */
+  lift?: number;
   children: ReactNode;
 }
 
+type CameraProps = Pick<SceneViewProps, 'fit' | 'lift'>;
+
 /** Держит предмет в кадре целиком: на узком экране камера отъезжает. */
-function FittedCamera({ fit: [width, height] }: Pick<SceneViewProps, 'fit'>) {
+function FittedCamera({ fit: [width, height], lift = DEFAULT_LIFT }: CameraProps) {
   const cameraRef = useRef<Camera>(null);
 
   useFrame(({ invalidate }) => {
@@ -28,7 +32,7 @@ function FittedCamera({ fit: [width, height] }: Pick<SceneViewProps, 'fit'>) {
     if (!camera) return;
     const distance = Math.max(height, width / camera.aspect) / 2 / HALF_VIEW;
     if (Math.abs(camera.position.z - distance) < 0.001) return;
-    camera.position.set(0, distance * CAMERA_LIFT, distance);
+    camera.position.set(0, distance * lift, distance);
     camera.lookAt(0, 0, 0);
     invalidate();
   });
@@ -48,12 +52,12 @@ function LoadedSignal({ onLoaded }: SceneProps) {
 }
 
 /** Общие для всех сцен камера и свет: предметы стоят в одном мире. */
-export function SceneView({ trackRef, fit, onLoaded, children }: SceneViewProps) {
+export function SceneView({ trackRef, fit, lift, onLoaded, children }: SceneViewProps) {
   return (
     <View ref={trackRef} className="absolute inset-0">
       <ErrorBoundary>
         <Suspense fallback={null}>
-          <FittedCamera fit={fit} />
+          <FittedCamera fit={fit} lift={lift} />
           <directionalLight position={[-3, 4, 5]} intensity={2.2} />
           <directionalLight position={[4, 3, -4]} intensity={3} color="#ffd9b0" />
           <Environment resolution={128} frames={1}>

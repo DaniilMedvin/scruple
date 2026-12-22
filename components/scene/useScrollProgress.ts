@@ -12,7 +12,7 @@ const MAX_DELTA = 1 / 30;
  */
 export function useScrollProgress(
   trackRef: RefObject<HTMLElement | null>,
-  measure: (box: DOMRect) => number,
+  measure: (track: HTMLElement) => number,
   still: number,
 ): RefObject<number> {
   const isReduced = useReducedMotion();
@@ -21,7 +21,7 @@ export function useScrollProgress(
 
   useFrame(({ invalidate }, delta) => {
     if (!trackRef.current) return;
-    const target = isReduced ? still : measure(trackRef.current.getBoundingClientRect());
+    const target = isReduced ? still : measure(trackRef.current);
     const current = isReduced ? still : (progressRef.current ?? target);
     progressRef.current = approach(current, target, Math.min(delta, MAX_DELTA));
     resultRef.current = progressRef.current;
