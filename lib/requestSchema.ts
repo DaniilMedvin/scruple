@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { COUNTRIES } from './countries';
 
 export const MAX_PHOTO_SIZE = 10 * 1024 * 1024;
 export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
@@ -30,8 +31,20 @@ async function isImage(file: File): Promise<boolean> {
   return detectImageType(new Uint8Array(header)) !== null;
 }
 
-function isPhone(value: string): boolean {
-  return /^(\+7|8)[\d\s()-]+$/.test(value) && value.replace(/\D/g, '').length === 11;
+/** Номер принимаем и с нулём, и без него, и вместе с кодом выбранной страны. */
+export function isPhone(iso: string, value: string): boolean {
+  const country = COUNTRIES.find((item) => item.iso === iso);
+  if (!country) return false;
+
+  const { code, trunk, lengths } = country;
+  const national = value.startsWith(`+${code}`) ? value.slice(code.length + 1) : value;
+  if (!/^[\d\s()-]+$/.test(national)) return false;
+
+  const digits = national.replace(/\D/g, '');
+  if (!trunk || !digits.startsWith(trunk)) return lengths.includes(digits.length);
+  if (lengths.includes(digits.length - trunk.length)) return true;
+  // Ноль в начале всегда лишний, а с 8 или 1 может начинаться и сам номер
+  return !trunk.startsWith('0') && lengths.includes(digits.length);
 }
 
 export const photoSchema = z
@@ -47,10 +60,13 @@ export const photoSchema = z
 
 const requestSchema = z.object({
   phone: z
-    .string({ error: 'Укажите телефон.' })
-    .trim()
-    .min(1, { error: 'Укажите телефон.', abort: true })
-    .refine(isPhone, { error: 'Проверьте номер: нужно 11 цифр, начиная с +7 или 8.' }),
+    .object({
+      country: z.string({ error: 'Выберите страну.' }),
+      number: z.string({ error: 'Укажите телефон.' }).trim().min(1, { error: 'Укажите телефон.' }),
+    })
+    .refine(({ country, number }) => isPhone(country, number), {
+      error: 'Проверьте номер и страну: цифр не хватает или есть лишние.',
+    }),
   photo: photoSchema,
   consent: z.literal('on', { error: 'Без согласия мы не можем принять заявку.' }),
 });
@@ -66,7 +82,11 @@ export type RequestResponse =
 
 /** Общая проверка для браузера и сервера. Пустой результат — ошибок нет. */
 export async function validateRequest(formData: FormData): Promise<FieldErrors> {
-  const result = await requestSchema.safeParseAsync(Object.fromEntries(formData));
+  const result = await requestSchema.safeParseAsync({
+    phone: { country: formData.get('country'), number: formData.get('phone') },
+    photo: formData.get('photo'),
+    consent: formData.get('consent'),
+  });
   if (result.success) return {};
 
   const { fieldErrors } = z.flattenError(result.error);

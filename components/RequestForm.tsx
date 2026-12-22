@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { useRequestForm } from '@/hooks/useRequestForm';
 import { FieldError } from './FieldError';
+import { PhoneField } from './PhoneField';
 import { PhotoField } from './PhotoField';
 import { RequestAccepted } from './RequestAccepted';
 
@@ -35,26 +36,11 @@ export function RequestForm() {
 
   return (
     <form noValidate onSubmit={handleSubmit} className="mt-8 grid gap-8">
-      <div>
-        <label htmlFor="phone" className="font-medium">
-          Телефон
-        </label>
-        <p id="phone-hint" className="text-ink-soft mt-1 text-sm">
-          Например, +7 (000) 000-00-00
-        </p>
-        <input
-          id="phone"
-          name="phone"
-          type="tel"
-          autoComplete="tel"
-          autoFocus={hasReset}
-          aria-describedby="phone-hint phone-error"
-          aria-invalid={Boolean(errors.phone)}
-          onChange={() => setFieldError('phone')}
-          className="rounded-control border-ink-soft bg-paper aria-invalid:border-error mt-2 h-11 w-full border px-3 aria-invalid:border-2"
-        />
-        <FieldError id="phone-error" message={errors.phone} />
-      </div>
+      <PhoneField
+        error={errors.phone}
+        autoFocus={hasReset}
+        onChange={() => setFieldError('phone')}
+      />
 
       <PhotoField
         photo={photo}
