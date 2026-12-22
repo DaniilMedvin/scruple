@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Golos_Text } from 'next/font/google';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
+import { SceneProvider } from '@/components/scene/SceneProvider';
 import './globals.css';
 
 const golos = Golos_Text({
@@ -23,9 +24,11 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         >
           Перейти к содержанию
         </a>
-        <Header />
-        {children}
-        <Footer />
+        <SceneProvider>
+          <Header />
+          {children}
+          <Footer />
+        </SceneProvider>
       </body>
     </html>
   );

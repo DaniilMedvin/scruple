@@ -1,0 +1,46 @@
+import { View } from '@react-three/drei';
+import { Canvas, useThree } from '@react-three/fiber';
+import { useEffect } from 'react';
+import { NeutralToneMapping } from 'three';
+
+interface SceneCanvasProps {
+  onContextLost: () => void;
+}
+
+function CanvasEvents({ onContextLost }: SceneCanvasProps) {
+  const canvas = useThree((state) => state.gl.domElement);
+  const invalidate = useThree((state) => state.invalidate);
+
+  // Кадры рисуются только по запросу: при прокрутке и во время движения в сцене
+  useEffect(() => {
+    const handleScroll = () => invalidate();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    canvas.addEventListener('webglcontextlost', onContextLost);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+    };
+  }, [canvas, invalidate, onContextLost]);
+
+  return null;
+}
+
+/** Один холст на всю страницу: каждая сцена рисует в свою область через View. */
+export default function SceneCanvas({ onContextLost }: SceneCanvasProps) {
+  const maxDpr = window.matchMedia('(pointer: coarse)').matches ? 1.5 : 2;
+
+  return (
+    <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-1 h-lvh">
+      <Canvas
+        frameloop="demand"
+        dpr={[1, maxDpr]}
+        gl={{ toneMapping: NeutralToneMapping }}
+        resize={{ scroll: false }}
+        style={{ pointerEvents: 'none' }}
+      >
+        <CanvasEvents onContextLost={onContextLost} />
+        <View.Port />
+      </Canvas>
+    </div>
+  );
+}
