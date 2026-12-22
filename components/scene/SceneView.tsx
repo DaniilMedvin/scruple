@@ -10,9 +10,10 @@ const DEFAULT_LIFT = 0.12;
 
 export interface SceneProps {
   onLoaded: () => void;
+  signal?: string;
 }
 
-interface SceneViewProps extends SceneProps {
+interface SceneViewProps extends Pick<SceneProps, 'onLoaded'> {
   trackRef: RefObject<HTMLElement | null>;
   /** Ширина и высота, которые должны поместиться в кадр. */
   fit: [width: number, height: number];

@@ -1,4 +1,5 @@
 import { Label } from './Label';
+import { SceneFrame } from './scene/SceneFrame';
 import { WideSection } from './WideSection';
 
 const LABEL_PARTS = [
@@ -11,7 +12,16 @@ export function LabelGuide() {
   return (
     <WideSection
       id="label"
-      scene={<Label />}
+      scene={
+        <SceneFrame
+          scene="label"
+          fallback={
+            <div className="flex h-full items-center px-(--page-gutter)">
+              <Label />
+            </div>
+          }
+        />
+      }
       title="Всё важное написано на этикетке"
       items={LABEL_PARTS}
     />

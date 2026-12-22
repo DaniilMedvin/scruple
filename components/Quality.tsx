@@ -1,22 +1,43 @@
+'use client';
+
+import { useState } from 'react';
+import { SceneFrame } from './scene/SceneFrame';
 import { SceneImage } from './SceneImage';
 import { SplitSection } from './SplitSection';
 
 const CHECKS = [
-  { title: 'Крышка', text: 'Закрыта герметично.' },
-  { title: 'Пипетка', text: 'Отмеряет каплю нужного объёма.' },
-  { title: 'Раствор', text: 'Состав и концентрация совпадают с рецептом.' },
-  { title: 'Этикетка', text: 'Данные совпадают с рецептом.' },
+  { detail: 'cap', title: 'Крышка', text: 'Закрыта герметично.' },
+  { detail: 'pipette', title: 'Пипетка', text: 'Отмеряет каплю нужного объёма.' },
+  { detail: 'liquid', title: 'Раствор', text: 'Состав и концентрация совпадают с рецептом.' },
+  { detail: 'label', title: 'Этикетка', text: 'Данные совпадают с рецептом.' },
 ];
 
 export function Quality() {
+  const [detail, setDetail] = useState<string>();
+
   return (
-    <SplitSection id="quality" sceneSide="left" scene={<SceneImage src="/scenes/bottle.svg" />}>
+    <SplitSection
+      id="quality"
+      sceneSide="left"
+      scene={
+        <SceneFrame
+          scene="bottle"
+          signal={detail}
+          fallback={<SceneImage src="/scenes/bottle.svg" />}
+        />
+      }
+    >
       <h2 className="text-title">Что мы проверяем в каждой партии</h2>
-      <ul className="mt-8 grid gap-8">
-        {CHECKS.map(({ title, text }) => (
-          <li key={title}>
-            <h3 className="text-subtitle">{title}</h3>
-            <p className="mt-2">{text}</p>
+      <ul className="mt-4">
+        {CHECKS.map((check) => (
+          <li
+            key={check.detail}
+            onPointerEnter={() => setDetail(check.detail)}
+            onPointerLeave={() => setDetail(undefined)}
+            className="py-4"
+          >
+            <h3 className="text-subtitle">{check.title}</h3>
+            <p className="mt-2">{check.text}</p>
           </li>
         ))}
       </ul>

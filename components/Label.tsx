@@ -1,3 +1,5 @@
+import { LABEL } from '@/lib/label';
+
 /* Размеры в cqw: этикетка масштабируется целиком, как картинка */
 export function Label() {
   return (
@@ -5,13 +7,13 @@ export function Label() {
       <div className="bg-bone aspect-[4/1.6] p-[2cqw] text-[4.3cqw] leading-tight">
         <div className="border-ink flex h-full flex-col justify-between border px-[3cqw] py-[1.5cqw]">
           <div className="border-ink flex items-center justify-between border-b text-[7cqw] leading-none font-bold">
-            <p className="pb-[1cqw]">Scruple</p>
-            <p aria-hidden="true">℈</p>
+            <p className="pb-[1cqw]">{LABEL.brand}</p>
+            <p aria-hidden="true">{LABEL.sign}</p>
           </div>
-          <p className="font-bold">Образец. Вещество А, 5 мг</p>
-          <p>Приготовлено: 12.01.2027</p>
-          <p>Хранить до: 11.02.2027</p>
-          <p>Фармацевт: Образец О. О.</p>
+          <p className="font-bold">{LABEL.substance}</p>
+          {LABEL.details.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
         </div>
       </div>
     </div>

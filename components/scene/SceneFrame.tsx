@@ -8,6 +8,8 @@ import { useIsSceneReady } from './SceneProvider';
 const SCENES = {
   hero: dynamic(() => import('./HeroScene'), { ssr: false }),
   mortar: dynamic(() => import('./MortarScene'), { ssr: false }),
+  bottle: dynamic(() => import('./BottleScene'), { ssr: false }),
+  label: dynamic(() => import('./LabelScene'), { ssr: false }),
   footer: dynamic(() => import('./FooterScene'), { ssr: false }),
 };
 
@@ -18,9 +20,11 @@ interface SceneFrameProps {
   scene: keyof typeof SCENES;
   /** Картинка до загрузки 3D и вместо него. */
   fallback: ReactNode;
+  /** Состояние страницы, на которое откликается сцена. */
+  signal?: string;
 }
 
-export function SceneFrame({ scene, fallback }: SceneFrameProps) {
+export function SceneFrame({ scene, fallback, signal }: SceneFrameProps) {
   const isSceneReady = useIsSceneReady();
   const frameRef = useRef<HTMLDivElement>(null);
   const [isNear, setIsNear] = useState(false);
@@ -45,10 +49,11 @@ export function SceneFrame({ scene, fallback }: SceneFrameProps) {
 
   return (
     <div ref={frameRef} className="absolute inset-0">
-      <div className={isSceneReady && isLoaded ? 'invisible' : undefined}>{fallback}</div>
+      {/* Прозрачность, а не visibility: текст этикетки остаётся доступен экранному диктору */}
+      <div className={`h-full ${isSceneReady && isLoaded ? 'opacity-0' : ''}`}>{fallback}</div>
       {isSceneReady && isNear && (
         <ErrorBoundary>
-          <Scene onLoaded={() => setIsLoaded(true)} />
+          <Scene signal={signal} onLoaded={() => setIsLoaded(true)} />
         </ErrorBoundary>
       )}
     </div>
